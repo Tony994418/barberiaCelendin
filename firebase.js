@@ -31,7 +31,6 @@ const firebaseConfig = {
   apiKey: "AIzaSyCvPByLcvsBs7WHSJhSwV-erH5Wc6V9XqU",
   authDomain: "ilusiona-booking.firebaseapp.com",
   projectId: "ilusiona-booking",
-  storageBucket: "ilusiona-booking.firebasestorage.app",
   messagingSenderId: "30210366619",
   appId: "1:30210366619:web:92cb0140695282834ffa3e"
 };

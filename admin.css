@@ -2274,3 +2274,96 @@ body.modal-open {
     width: 100%;
   }
 }
+
+/* ==========================================
+   MEJORAS FINALES: FOTOGRAFÍAS Y ACCESIBILIDAD
+========================================== */
+
+.barber-admin-photo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 230px;
+  color: var(--gold);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(197, 160, 89, .16), transparent 55%),
+    var(--panel-light);
+  font-family: Georgia, serif;
+  font-size: 76px;
+  font-weight: 700;
+}
+
+.barber-remove-photo {
+  width: 100%;
+  margin-top: 10px;
+}
+
+#barberPhotoFileInput {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  color: var(--text);
+  background: var(--bg-soft);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+#barberPhotoFileInput::file-selector-button {
+  margin-right: 12px;
+  padding: 9px 12px;
+  color: var(--bg);
+  background: var(--gold);
+  border: 0;
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.barber-admin-card,
+.barber-admin-photo,
+.barber-admin-photo-placeholder,
+.primary-button,
+.secondary-button,
+.danger-button {
+  transition: transform .2s ease, border-color .2s ease, opacity .2s ease;
+}
+
+.barber-admin-card:hover {
+  border-color: rgba(197, 160, 89, .38);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .barber-admin-photo-placeholder {
+    height: 250px;
+  }
+
+  #barberPhotoFileInput {
+    font-size: 11px;
+  }
+}

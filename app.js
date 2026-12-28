@@ -405,6 +405,7 @@ function renderBarbers() {
 
   // La pista tendrá una pantalla completa por cada barbero.
   barberSlider.style.width = `${BARBERS.length * 100}%`;
+  const slideWidth = 100 / BARBERS.length;
 
   BARBERS.forEach((barber, index) => {
     const image = document.createElement("img");
@@ -416,12 +417,13 @@ function renderBarbers() {
     image.decoding = "async";
 
     // Cada imagen ocupa exactamente el ancho de un escenario.
-    image.style.flex = `0 0 ${100 / BARBERS.length}%`;
-    image.style.width = `${100 / BARBERS.length}%`;
+    image.style.flex = `0 0 ${slideWidth}%`;
+    image.style.width = `${slideWidth}%`;
     image.style.height = "100%";
     image.style.objectFit = "cover";
     image.style.display = "block";
     image.style.minWidth = "0";
+    image.style.backgroundColor = "#191917";
 
     image.addEventListener("error", () => {
       console.warn(
@@ -429,15 +431,19 @@ function renderBarbers() {
         barber.foto
       );
 
-      image.removeAttribute("src");
-      image.alt = `Fotografía no disponible de ${barber.nombre}`;
-      image.style.visibility = "hidden";
-    });
+      const placeholder = document.createElement("div");
+      placeholder.className = "barber-slider-photo-placeholder";
+      placeholder.textContent =
+        (barber.nombre || "B").trim().charAt(0).toUpperCase();
+      placeholder.style.flex = `0 0 ${slideWidth}%`;
+      placeholder.style.width = `${slideWidth}%`;
+      placeholder.style.height = "100%";
+      placeholder.setAttribute("aria-label", `Fotografía no disponible de ${barber.nombre}`);
+      image.replaceWith(placeholder);
+    }, { once: true });
 
     barberSlider.appendChild(image);
   });
-
-  const slideWidth = 100 / BARBERS.length;
 
   barberSlider.style.transform =
     `translateX(-${selectedBarberIndex * slideWidth}%)`;

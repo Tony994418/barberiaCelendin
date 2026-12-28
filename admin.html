@@ -317,7 +317,7 @@
     </button>
   </div>
 
-  <div id="barbersMessage" class="barbers-message" hidden></div>
+  <div id="barbersMessage" class="barbers-message" aria-live="polite" hidden></div>
 
   <div id="barbersGrid" class="barbers-grid">
     <div class="empty-state">
@@ -334,17 +334,27 @@
 </section>
 
 <!-- MODAL PARA REGISTRAR Y EDITAR BARBEROS -->
+
+<!-- MODAL PARA REGISTRAR Y EDITAR BARBEROS -->
 <div class="modal-overlay" id="barberModal" hidden>
   <div class="modal-card barber-modal-card" role="dialog" aria-modal="true" aria-labelledby="barberModalTitle">
+
     <div class="modal-header">
       <div>
         <p class="eyebrow">EQUIPO DE TRABAJO</p>
         <h2 id="barberModalTitle">Agregar barbero</h2>
       </div>
-      <button type="button" class="modal-close" id="closeBarberModal" aria-label="Cerrar">×</button>
+
+      <button
+        type="button"
+        class="modal-close"
+        id="closeBarberModal"
+        aria-label="Cerrar"
+      >×</button>
     </div>
 
     <form id="barberForm">
+
       <input type="hidden" id="barberEditingId">
 
       <label for="barberNameInput">Nombre completo</label>
@@ -364,15 +374,25 @@
         placeholder="Ej. Especialista en fades y cortes modernos"
       ></textarea>
 
-      <label for="barberPhotoInput">URL de fotografía</label>
+      <label for="barberPhotoInput">Fotografía del barbero</label>
+
       <input
         type="url"
         id="barberPhotoInput"
-        placeholder="https://..."
+        placeholder="https://tony994418.github.io/barberiaCelendin/assets/barbers/alexander.jpg"
       >
-      <p class="barber-form-hint">Utiliza una dirección pública de imagen que comience con https://.</p>
 
-      <div class="barber-photo-preview" id="barberPhotoPreview">
+      <p class="barber-form-hint">
+        Primero sube la fotografía a la carpeta
+        <strong>assets/barbers</strong> de tu repositorio de GitHub.
+        Después copia su dirección pública y pégala aquí.
+      </p>
+
+      <div
+        class="barber-photo-preview"
+        id="barberPhotoPreview"
+        aria-live="polite"
+      >
         <span>Vista previa de fotografía</span>
       </div>
 
@@ -382,9 +402,23 @@
       </label>
 
       <div class="barber-form-actions">
-        <button type="button" class="secondary-button" id="cancelBarberForm">Cancelar</button>
-        <button type="submit" class="primary-button" id="saveBarberButton">Guardar barbero</button>
+        <button
+          type="button"
+          class="secondary-button"
+          id="cancelBarberForm"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="primary-button"
+          id="saveBarberButton"
+        >
+          Guardar barbero
+        </button>
       </div>
+
     </form>
   </div>
 </div>

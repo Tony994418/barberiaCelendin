@@ -14,6 +14,13 @@ import {
 } from "./firebase.js";
 
 /* ==========================================
+   ILUSIONA BOOKING
+   BLACK & GOLD BARBER SHOP
+   ADMINISTRACIÓN
+   FOTOGRAFÍAS MEDIANTE URL DE GITHUB
+========================================== */
+
+/* ==========================================
    1. ELEMENTOS Y VARIABLES
 ========================================== */
 
@@ -212,20 +219,20 @@ function showAdmin(user) {
   selectedDate = getTodayString();
 
   renderCalendar();
-startListeningAppointments();
+  startListeningAppointments();
 
-// Preparar los perfiles iniciales y escuchar los cambios.
-initializeInitialBarbers()
-  .then(() => {
-    startListeningBarbers();
-  })
-  .catch(error => {
-    console.error("Error inicializando barberos:", error);
-    showBarberMessage(
-      "No se pudo preparar la colección de barberos. Comprueba los permisos de Firestore.",
-      "error"
-    );
-  });
+  initializeInitialBarbers()
+    .then(() => {
+      startListeningBarbers();
+    })
+    .catch(error => {
+      console.error("Error inicializando barberos:", error);
+
+      showBarberMessage(
+        "No se pudo preparar la colección de barberos. Comprueba los permisos de Firestore.",
+        "error"
+      );
+    });
 }
 
 /* ==========================================
@@ -303,7 +310,6 @@ function updateBarberFilter() {
   const currentValue = barberFilter.value || "all";
   const barberMap = new Map();
 
-  // Perfiles actuales, activos e inactivos.
   barbers.forEach(barber => {
     barberMap.set(
       String(barber.id),
@@ -311,8 +317,6 @@ function updateBarberFilter() {
     );
   });
 
-  // Incluir también identificadores históricos
-  // que ya no tengan un perfil registrado.
   appointments.forEach(appointment => {
     const id = getBarberId(appointment);
 
@@ -341,9 +345,8 @@ function updateBarberFilter() {
   ) ? currentValue : "all";
 }
 
-
 /* ==========================================
-   GESTIÓN DE BARBEROS
+   6. GESTIÓN DE BARBEROS
 ========================================== */
 
 const INITIAL_BARBERS = [
@@ -389,7 +392,6 @@ async function initializeInitialBarbers() {
     await runTransaction(db, async transaction => {
       const snapshot = await transaction.get(barberRef);
 
-      // Nunca sobrescribir un perfil existente.
       if (snapshot.exists()) return;
 
       transaction.set(barberRef, {
@@ -412,6 +414,7 @@ function startListeningBarbers() {
 
   unsubscribeBarbers = onSnapshot(
     barbersRef,
+
     snapshot => {
       barbers = snapshot.docs.map(item => ({
         id: Number(item.id),
@@ -427,8 +430,10 @@ function startListeningBarbers() {
       renderBarbersAdmin();
       updateBarberFilter();
     },
+
     error => {
       console.error("Error escuchando barberos:", error);
+
       showBarberMessage(
         "No se pudo cargar el equipo. Revisa las reglas de Firestore.",
         "error"
@@ -474,13 +479,29 @@ function renderBarbersAdmin() {
 
     const image = document.createElement("img");
     image.className = "barber-admin-photo";
-    image.src = barber.photoURL || "";
     image.alt = `Fotografía de ${barber.name}`;
     image.loading = "lazy";
 
-    image.addEventListener("error", () => {
-      image.style.display = "none";
-    });
+    if (barber.photoURL) {
+      image.src = barber.photoURL;
+
+      image.addEventListener("error", () => {
+        const placeholder = document.createElement("div");
+        placeholder.className = "barber-admin-photo-placeholder";
+        placeholder.textContent =
+          (barber.name || "B").trim().charAt(0).toUpperCase();
+
+        image.replaceWith(placeholder);
+      }, { once: true });
+
+    } else {
+      const placeholder = document.createElement("div");
+      placeholder.className = "barber-admin-photo-placeholder";
+      placeholder.textContent =
+        (barber.name || "B").trim().charAt(0).toUpperCase();
+
+      image.replaceWith(placeholder);
+    }
 
     const content = document.createElement("div");
     content.className = "barber-admin-content";
@@ -514,12 +535,14 @@ function renderBarbersAdmin() {
     editButton.type = "button";
     editButton.className = "secondary-button";
     editButton.textContent = "Editar";
+
     editButton.addEventListener("click", () => {
       openBarberModal(barber);
     });
 
     const toggleButton = document.createElement("button");
     toggleButton.type = "button";
+
     toggleButton.className = barber.active
       ? "danger-button"
       : "primary-button";
@@ -535,34 +558,37 @@ function renderBarbersAdmin() {
     actions.append(editButton, toggleButton);
 
     content.append(heading, specialty, identifier, actions);
+
     card.append(image, content);
     container.appendChild(card);
   });
 }
 
+/* ==========================================
+   7. FORMULARIO DE BARBEROS
+   FOTOGRAFÍAS MEDIANTE URL DE GITHUB
+========================================== */
+
 function openBarberModal(barber = null) {
   $("barberForm").reset();
 
-  $("barberEditingId").value =
-    barber ? String(barber.id) : "";
+  $("barberEditingId").value = barber ? String(barber.id) : "";
 
-  $("barberModalTitle").textContent =
-    barber ? "Editar barbero" : "Agregar barbero";
+  $("barberModalTitle").textContent = barber
+    ? "Editar barbero"
+    : "Agregar barbero";
 
-  $("barberNameInput").value =
-    barber?.name || "";
+  $("barberNameInput").value = barber?.name || "";
+  $("barberSpecialtyInput").value = barber?.specialty || "";
+  $("barberPhotoInput").value = barber?.photoURL || "";
 
-  $("barberSpecialtyInput").value =
-    barber?.specialty || "";
+  $("barberActiveInput").checked = barber
+    ? barber.active === true
+    : true;
 
-  $("barberPhotoInput").value =
-    barber?.photoURL || "";
-
-  $("barberActiveInput").checked =
-    barber ? barber.active === true : true;
-
-  $("saveBarberButton").textContent =
-    barber ? "Guardar cambios" : "Guardar barbero";
+  $("saveBarberButton").textContent = barber
+    ? "Guardar cambios"
+    : "Guardar barbero";
 
   updateBarberPhotoPreview();
 
@@ -575,25 +601,27 @@ function closeBarberModal() {
   document.body.classList.remove("modal-open");
 }
 
-function updateBarberPhotoPreview() {
+function renderPhotoPreview(source, message = "Vista previa de fotografía") {
   const preview = $("barberPhotoPreview");
-  const url = $("barberPhotoInput").value.trim();
+
+  if (!preview) return;
 
   preview.innerHTML = "";
 
-  if (!url) {
+  if (!source) {
     const text = document.createElement("span");
-    text.textContent = "Vista previa de fotografía";
+    text.textContent = message;
     preview.appendChild(text);
     return;
   }
 
   const image = document.createElement("img");
-  image.src = url;
+  image.src = source;
   image.alt = "Vista previa de fotografía";
 
   image.onerror = () => {
     preview.innerHTML = "";
+
     const text = document.createElement("span");
     text.textContent = "No se pudo cargar esta imagen";
     preview.appendChild(text);
@@ -601,6 +629,18 @@ function updateBarberPhotoPreview() {
 
   preview.appendChild(image);
 }
+
+function updateBarberPhotoPreview() {
+  const photoInput = $("barberPhotoInput");
+
+  if (!photoInput) return;
+
+  renderPhotoPreview(photoInput.value.trim());
+}
+
+/* ==========================================
+   8. OBTENER SIGUIENTE ID DE BARBERO
+========================================== */
 
 async function getNextBarberId() {
   const counterRef = doc(db, "counters", "barbers");
@@ -632,6 +672,10 @@ async function getNextBarberId() {
   });
 }
 
+/* ==========================================
+   9. EVENTOS DEL FORMULARIO
+========================================== */
+
 $("addBarberButton").addEventListener("click", () => {
   openBarberModal();
 });
@@ -646,10 +690,13 @@ $("cancelBarberForm").addEventListener(
   closeBarberModal
 );
 
-$("barberPhotoInput").addEventListener(
-  "input",
-  updateBarberPhotoPreview
-);
+$("barberPhotoInput").addEventListener("input", () => {
+  updateBarberPhotoPreview();
+});
+
+/* ==========================================
+   10. GUARDAR BARBERO
+========================================== */
 
 $("barberForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -658,18 +705,29 @@ $("barberForm").addEventListener("submit", async event => {
 
   const name = $("barberNameInput").value.trim();
   const specialty = $("barberSpecialtyInput").value.trim();
-  const photoURL = $("barberPhotoInput").value.trim();
+  const enteredPhotoURL = $("barberPhotoInput").value.trim();
   const active = $("barberActiveInput").checked;
   const editingId = $("barberEditingId").value;
 
   if (name.length < 2) {
     alert("Ingresa un nombre válido.");
+    $("barberNameInput").focus();
     return;
   }
 
-  if (photoURL && !/^https:\/\/\S+$/i.test(photoURL)) {
-    alert("La fotografía debe tener una dirección HTTPS válida.");
-    return;
+  if (enteredPhotoURL) {
+    try {
+      const photoURL = new URL(enteredPhotoURL);
+
+      if (photoURL.protocol !== "https:") {
+        throw new Error("URL_INVALIDA");
+      }
+
+    } catch {
+      alert("Ingresa una dirección HTTPS válida para la fotografía.");
+      $("barberPhotoInput").focus();
+      return;
+    }
   }
 
   barberSaveInProgress = true;
@@ -679,10 +737,15 @@ $("barberForm").addEventListener("submit", async event => {
   saveButton.textContent = "Guardando...";
 
   try {
+    const barberId = editingId
+      ? Number(editingId)
+      : await getNextBarberId();
+
     const data = {
       name,
       specialty,
-      photoURL,
+      photoURL: enteredPhotoURL,
+      photoPath: "",
       active,
       updatedAt: serverTimestamp()
     };
@@ -700,10 +763,12 @@ $("barberForm").addEventListener("submit", async event => {
         transaction.update(barberRef, data);
       });
 
-      showBarberMessage("Los datos del barbero fueron actualizados.");
+      showBarberMessage(
+        "Los datos del barbero fueron actualizados."
+      );
+
     } else {
-      const newId = await getNextBarberId();
-      const barberRef = doc(db, "barbers", String(newId));
+      const barberRef = doc(db, "barbers", String(barberId));
 
       await runTransaction(db, async transaction => {
         const snapshot = await transaction.get(barberRef);
@@ -714,12 +779,14 @@ $("barberForm").addEventListener("submit", async event => {
 
         transaction.set(barberRef, {
           ...data,
-          sortOrder: newId,
+          sortOrder: barberId,
           createdAt: serverTimestamp()
         });
       });
 
-      showBarberMessage("El nuevo barbero fue registrado correctamente.");
+      showBarberMessage(
+        "El nuevo barbero fue registrado correctamente."
+      );
     }
 
     closeBarberModal();
@@ -728,18 +795,37 @@ $("barberForm").addEventListener("submit", async event => {
     console.error("Error guardando barbero:", error);
 
     if (error.message === "BARBER_NOT_FOUND") {
-      showBarberMessage("No se encontró el perfil que deseas editar.", "error");
+      showBarberMessage(
+        "No se encontró el perfil que deseas editar.",
+        "error"
+      );
+
+    } else if (error.message === "BARBER_ID_EXISTS") {
+      showBarberMessage(
+        "El código de barbero ya existe. Inténtalo nuevamente.",
+        "error"
+      );
+
     } else {
-      showBarberMessage("No se pudo guardar el barbero. Revisa Firebase.", "error");
+      showBarberMessage(
+        "No se pudo guardar el barbero. Comprueba la conexión y los permisos de Firebase.",
+        "error"
+      );
     }
+
   } finally {
     barberSaveInProgress = false;
     saveButton.disabled = false;
+
     saveButton.textContent = editingId
       ? "Guardar cambios"
       : "Guardar barbero";
   }
 });
+
+/* ==========================================
+   11. ACTIVAR / DESACTIVAR BARBERO
+========================================== */
 
 async function toggleBarberStatus(barber) {
   const nextStatus = !barber.active;
@@ -774,11 +860,16 @@ async function toggleBarberStatus(barber) {
 
   } catch (error) {
     console.error("Error cambiando estado del barbero:", error);
-    showBarberMessage("No se pudo actualizar el estado del barbero.", "error");
+
+    showBarberMessage(
+      "No se pudo actualizar el estado del barbero.",
+      "error"
+    );
   }
 }
+
 /* ==========================================
-   6. CALENDARIO MENSUAL
+   12. CALENDARIO MENSUAL
 ========================================== */
 
 function renderCalendar() {
@@ -793,7 +884,6 @@ function renderCalendar() {
   const firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month + 1, 0);
 
-  // El calendario comienza en lunes.
   const mondayOffset = (firstDay.getDay() + 6) % 7;
 
   const totalCells = Math.ceil(
@@ -830,6 +920,7 @@ function renderCalendar() {
 
       const outsideDate = document.createElement("span");
       outsideDate.className = "calendar-day-number";
+
       outsideDate.textContent = dayNumber < 1
         ? new Date(year, month, 0).getDate() + dayNumber
         : dayNumber - lastDay.getDate();
@@ -844,6 +935,7 @@ function renderCalendar() {
     const count = counts.get(dateString) || 0;
 
     cell.dataset.date = dateString;
+
     cell.setAttribute(
       "aria-label",
       `${formatLongDate(dateString)}. ${count} reservas activas`
@@ -924,7 +1016,7 @@ barberFilter.addEventListener("change", () => {
 });
 
 /* ==========================================
-   7. RESERVAS DEL DÍA SELECCIONADO
+   13. RESERVAS DEL DÍA SELECCIONADO
 ========================================== */
 
 function renderSelectedDay() {
@@ -973,6 +1065,7 @@ function renderSelectedDay() {
     const status = document.createElement("span");
     status.className =
       `status-badge status-${appointment.status || "unknown"}`;
+
     status.textContent = getStatusLabel(appointment.status);
 
     top.append(time, status);
@@ -983,6 +1076,7 @@ function renderSelectedDay() {
 
     const details = document.createElement("span");
     details.className = "daily-appointment-details";
+
     details.textContent =
       `${appointment.barberName || "Sin barbero"} · ${getServicesText(appointment)}`;
 
@@ -1001,7 +1095,7 @@ function renderSelectedDay() {
 }
 
 /* ==========================================
-   8. RESUMEN DEL PANEL
+   14. RESUMEN DEL PANEL
 ========================================== */
 
 function updateDashboard() {
@@ -1036,7 +1130,7 @@ function updateDashboard() {
 }
 
 /* ==========================================
-   9. HISTORIAL COMPLETO
+   15. HISTORIAL COMPLETO
 ========================================== */
 
 function renderAppointments() {
@@ -1096,12 +1190,14 @@ function renderTable(container, data, compact) {
     const row = document.createElement("tr");
 
     const dateCell = document.createElement("td");
+
     dateCell.innerHTML = `
       <strong>${escapeHTML(formatDate(appointment.date))}</strong>
       <small>${escapeHTML(appointment.time || "—")}</small>
     `;
 
     const customerCell = document.createElement("td");
+
     customerCell.innerHTML = `
       <strong class="customer-name"></strong>
       <small class="customer-phone"></small>
@@ -1161,6 +1257,7 @@ function renderTable(container, data, compact) {
 
           actionsCell.appendChild(button);
         });
+
       } else if (appointment.status === "pending") {
         [
           ["confirmed", "Confirmar"],
@@ -1178,10 +1275,12 @@ function renderTable(container, data, compact) {
 
           actionsCell.appendChild(button);
         });
+
       } else {
         const finished = document.createElement("span");
         finished.className = "finished-label";
         finished.textContent = "Sin acciones";
+
         actionsCell.appendChild(finished);
       }
 
@@ -1197,7 +1296,7 @@ function renderTable(container, data, compact) {
 }
 
 /* ==========================================
-   10. DETALLE DE LA RESERVA
+   16. DETALLE DE LA RESERVA
 ========================================== */
 
 function openAppointmentModal(appointmentId) {
@@ -1208,7 +1307,9 @@ function openAppointmentModal(appointmentId) {
   if (!appointment) return;
 
   selectedAppointmentId = appointmentId;
+
   renderAppointmentModal(appointment);
+
   appointmentModal.hidden = false;
   document.body.classList.add("modal-open");
 }
@@ -1219,17 +1320,17 @@ function renderAppointmentModal(appointment) {
 
   appointmentModalContent.innerHTML = "";
 
- const details = [
-  ["Cliente", appointment.customerName || "—"],
-  ["DNI", appointment.dni || "—"],
-  ["Teléfono", appointment.customerPhone || "—"],
-  ["Fecha", formatLongDate(appointment.date)],
-  ["Hora", appointment.time || "—"],
-  ["Barbero", appointment.barberName || "—"],
-  ["Servicios", getServicesText(appointment)],
-  ["Total", formatMoney(appointment.total)],
-  ["Estado", getStatusLabel(appointment.status)]
-];
+  const details = [
+    ["Cliente", appointment.customerName || "—"],
+    ["DNI", appointment.dni || "—"],
+    ["Teléfono", appointment.customerPhone || "—"],
+    ["Fecha", formatLongDate(appointment.date)],
+    ["Hora", appointment.time || "—"],
+    ["Barbero", appointment.barberName || "—"],
+    ["Servicios", getServicesText(appointment)],
+    ["Total", formatMoney(appointment.total)],
+    ["Estado", getStatusLabel(appointment.status)]
+  ];
 
   details.forEach(([label, value]) => {
     const item = document.createElement("div");
@@ -1268,6 +1369,7 @@ function renderAppointmentModal(appointment) {
     const message = document.createElement("p");
     message.className = "modal-finished-message";
     message.textContent = "Esta reserva ya tiene un estado final.";
+
     appointmentModalActions.appendChild(message);
     return;
   }
@@ -1310,11 +1412,10 @@ document.addEventListener("keydown", event => {
 });
 
 /* ==========================================
-   11. CAMBIAR ESTADO DE UNA RESERVA
+   17. CAMBIAR ESTADO DE UNA RESERVA
 ========================================== */
 
 async function changeAppointmentStatus(appointmentId, newStatus) {
-
   const appointment = appointments.find(
     item => item.id === appointmentId
   );
@@ -1342,7 +1443,6 @@ async function changeAppointmentStatus(appointmentId, newStatus) {
   if (!confirm(confirmationMessages[newStatus])) return;
 
   try {
-
     const appointmentRef = doc(
       db,
       "appointments",
@@ -1350,8 +1450,6 @@ async function changeAppointmentStatus(appointmentId, newStatus) {
     );
 
     await runTransaction(db, async transaction => {
-
-      // 1. Leer la reserva.
       const appointmentSnapshot =
         await transaction.get(appointmentRef);
 
@@ -1365,7 +1463,6 @@ async function changeAppointmentStatus(appointmentId, newStatus) {
         throw new Error("RESERVA_CANCELADA");
       }
 
-      // 2. Preparar los horarios si se cancela.
       const slotIds = newStatus === "cancelled"
         ? (Array.isArray(current.slotIds) ? current.slotIds : [])
         : [];
@@ -1380,12 +1477,10 @@ async function changeAppointmentStatus(appointmentId, newStatus) {
         slotSnapshots.push(await transaction.get(slotRef));
       }
 
-      // 3. Leer el bloqueo del DNI, si corresponde.
       let customerReservationRef = null;
       let customerReservationSnapshot = null;
 
       if (/^[0-9]{8}$/.test(current.dni || "")) {
-
         customerReservationRef = doc(
           db,
           "customerReservations",
@@ -1394,32 +1489,24 @@ async function changeAppointmentStatus(appointmentId, newStatus) {
 
         customerReservationSnapshot =
           await transaction.get(customerReservationRef);
-
       }
 
-      // 4. Actualizar el estado de la reserva.
       transaction.update(appointmentRef, {
         status: newStatus,
         updatedAt: serverTimestamp()
       });
 
-      // 5. Si se cancela, liberar los horarios.
       if (newStatus === "cancelled") {
-
         slotSnapshots.forEach((snapshot, index) => {
-
           if (
             snapshot.exists() &&
             snapshot.data().appointmentId === appointmentId
           ) {
             transaction.delete(slotRefs[index]);
           }
-
         });
-
       }
 
-      // 6. Liberar el DNI cuando la reserva termina.
       if (
         ["cancelled", "attended", "no_show"].includes(newStatus) &&
         customerReservationRef &&
@@ -1427,17 +1514,13 @@ async function changeAppointmentStatus(appointmentId, newStatus) {
         customerReservationSnapshot.exists() &&
         customerReservationSnapshot.data().appointmentId === appointmentId
       ) {
-
         transaction.delete(customerReservationRef);
-
       }
-
     });
 
     closeAppointmentModal();
 
   } catch (error) {
-
     console.error("Error actualizando reserva:", error);
 
     if (error.message === "RESERVA_CANCELADA") {
@@ -1449,13 +1532,11 @@ async function changeAppointmentStatus(appointmentId, newStatus) {
     } else {
       alert("No se pudo actualizar la reserva. Inténtalo nuevamente.");
     }
-
   }
-
 }
 
 /* ==========================================
-   12. ACTUALIZACIÓN MANUAL
+   18. ACTUALIZACIÓN MANUAL
 ========================================== */
 
 $("refreshAppointments").addEventListener("click", () => {
@@ -1466,7 +1547,7 @@ $("refreshAppointments").addEventListener("click", () => {
 });
 
 /* ==========================================
-   13. INICIAR SESIÓN
+   19. INICIAR SESIÓN
 ========================================== */
 
 loginForm.addEventListener("submit", async event => {
@@ -1494,7 +1575,9 @@ loginForm.addEventListener("submit", async event => {
 
     if (!authorized) {
       pageAuthorized = false;
+
       await signOut(auth);
+
       showLogin("Tu cuenta no tiene permisos de administrador.");
       return;
     }
@@ -1514,12 +1597,16 @@ loginForm.addEventListener("submit", async event => {
       error.code === "auth/user-not-found"
     ) {
       message = "Correo o contraseña incorrectos.";
+
     } else if (error.code === "auth/invalid-email") {
       message = "El correo electrónico no tiene un formato válido.";
+
     } else if (error.code === "auth/too-many-requests") {
       message = "Demasiados intentos. Espera un momento.";
+
     } else if (error.code === "auth/network-request-failed") {
       message = "Comprueba tu conexión a internet.";
+
     } else if (error.code === "auth/invalid-api-key") {
       message = "La configuración de Firebase no es válida.";
     }
@@ -1534,12 +1621,10 @@ loginForm.addEventListener("submit", async event => {
 });
 
 /* ==========================================
-   14. CONTROL DE SESIÓN AL CARGAR
+   20. CONTROL DE SESIÓN AL CARGAR
 ========================================== */
 
 onAuthStateChanged(auth, async user => {
-  // Durante el inicio de sesión explícito,
-  // el formulario controla la autorización.
   if (explicitLoginInProgress || logoutInProgress) return;
 
   if (!user) {
@@ -1547,11 +1632,10 @@ onAuthStateChanged(auth, async user => {
       stopListeningAppointments();
       showLogin();
     }
+
     return;
   }
 
-  // Firebase encontró una sesión guardada de otra carga.
-  // No se permite entrar automáticamente.
   if (!pageAuthorized) {
     stopListeningAppointments();
     showLogin();
@@ -1559,13 +1643,16 @@ onAuthStateChanged(auth, async user => {
     try {
       await signOut(auth);
     } catch (error) {
-      console.error("No se pudo limpiar la sesión anterior:", error);
+      console.error(
+        "No se pudo limpiar la sesión anterior:",
+        error
+      );
     }
   }
 });
 
 /* ==========================================
-   15. CERRAR SESIÓN
+   21. CERRAR SESIÓN
 ========================================== */
 
 logoutButton.addEventListener("click", async () => {
@@ -1578,12 +1665,16 @@ logoutButton.addEventListener("click", async () => {
 
   try {
     stopListeningAppointments();
+
     await signOut(auth);
 
     loginForm.reset();
     showLogin();
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
 
   } catch (error) {
     console.error("Error cerrando sesión:", error);
@@ -1596,7 +1687,7 @@ logoutButton.addEventListener("click", async () => {
 });
 
 /* ==========================================
-   16. NAVEGACIÓN DEL PANEL
+   22. NAVEGACIÓN DEL PANEL
 ========================================== */
 
 const navigationButtons = document.querySelectorAll(".nav-item");
@@ -1635,7 +1726,7 @@ navigationButtons.forEach(button => {
 });
 
 /* ==========================================
-   17. ESTADO INICIAL
+   23. ESTADO INICIAL
 ========================================== */
 
 showLogin();
