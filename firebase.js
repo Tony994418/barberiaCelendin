@@ -1,11 +1,13 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
 import {
   getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
 import {
   getFirestore,
   collection,
@@ -18,9 +20,13 @@ import {
   limit,
   addDoc,
   serverTimestamp,
-  runTransaction
+  runTransaction,
+  onSnapshot,
+  updateDoc,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
+// CONFIGURACIÓN FIREBASE
 const firebaseConfig = {
   apiKey: "AIzaSyCvPByLcvsBs7WHSJhSwV-erH5Wc6V9XqU",
   authDomain: "ilusiona-booking.firebaseapp.com",
@@ -30,11 +36,13 @@ const firebaseConfig = {
   appId: "1:30210366619:web:92cb0140695282834ffa3e"
 };
 
+// INICIALIZAR FIREBASE
 const app = initializeApp(firebaseConfig);
 
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+// EXPORTACIONES
 export {
   app,
   auth,
@@ -54,12 +62,6 @@ export {
   serverTimestamp,
   runTransaction,
   onSnapshot,
-updateDoc,
-deleteDoc
-};
-
-import {
-  onSnapshot,
   updateDoc,
   deleteDoc
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+};

@@ -23,7 +23,7 @@ import {
 
 const CONFIG = {
   negocio: "BLACK & GOLD BARBER SHOP",
-  whatsapp: "51987654321",
+  whatsapp: "51930360662",
   moneda: "S/",
   horario: {
     apertura: 9,
