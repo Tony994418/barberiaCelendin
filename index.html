@@ -1,0 +1,476 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+
+  <title>BLACK & GOLD | Barbería</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- HEADER -->
+    <header class="header">
+      <a href="#" class="brand">
+        <span class="brand-symbol">B<span>&</span>G</span>
+        <span class="brand-name">
+          BLACK & GOLD
+          <small>BARBER SHOP</small>
+        </span>
+      </a>
+
+      <div class="header-right">
+        <span class="status-dot"></span>
+        <span>Reservas online</span>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+
+      <!-- WELCOME -->
+      <section class="welcome-screen" id="welcomeScreen">
+
+        <div class="welcome-image"></div>
+        <div class="welcome-overlay"></div>
+
+        <div class="welcome-content">
+
+          <span class="eyebrow">
+            <span></span>
+            ESTILO · PRECISIÓN · DISTINCIÓN
+          </span>
+
+          <h1>
+            Tu estilo.<br>
+            Nuestra <em>pasión.</em>
+          </h1>
+
+          <p>
+            Una experiencia de barbería diseñada
+            para quienes saben que cada detalle importa.
+          </p>
+
+          <button class="primary-button" id="startBooking">
+            RESERVAR MI CITA
+            <span>↗</span>
+          </button>
+
+          <div class="welcome-bottom">
+            <span>ATENCIÓN PERSONALIZADA</span>
+            <span>DESDE 2026</span>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- BOOKING -->
+      <section class="booking-screen hidden" id="bookingScreen">
+
+        <div class="booking-heading">
+          <span class="eyebrow">BLACK & GOLD EXPERIENCE</span>
+          <h2>Reserva tu <em>experiencia.</em></h2>
+          <p>Completa los siguientes pasos para reservar tu cita.</p>
+        </div>
+
+
+        <!-- PROGRESS -->
+        <div class="progress-container">
+
+          <div class="progress-line">
+            <div id="progressFill"></div>
+          </div>
+
+          <div class="progress-steps">
+
+            <div class="progress-step active" data-step="1">
+              <span>01</span>
+              <small>Profesional</small>
+            </div>
+
+            <div class="progress-step" data-step="2">
+              <span>02</span>
+              <small>Servicio</small>
+            </div>
+
+            <div class="progress-step" data-step="3">
+              <span>03</span>
+              <small>Horario</small>
+            </div>
+
+            <div class="progress-step" data-step="4">
+              <span>04</span>
+              <small>Confirmar</small>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- STEP 1: BARBERS -->
+        <div class="booking-step hidden" id="step1">
+
+          <div class="step-heading">
+            <span>01 / PROFESIONAL</span>
+            <h3>Elige a tu barbero.</h3>
+            <p>Descubre a nuestros profesionales y elige quién cuidará de tu estilo.</p>
+          </div>
+
+          <div class="barber-showcase" id="barberShowcase">
+
+            <div class="barber-visual">
+
+              <div class="barber-image-track" id="barberImageTrack">
+
+                <img id="barberMainImage" src="" alt="Barbero">
+
+                <img id="barberNextImage" src="" alt="Siguiente barbero">
+
+              </div>
+
+              <div class="barber-side-label" id="barberSideName">
+                ALEXANDER
+              </div>
+
+              <div class="barber-photo-caption">
+                <span>BLACK & GOLD</span>
+                <span>PROFESSIONAL BARBER</span>
+              </div>
+
+              <div class="barber-position" id="barberPosition">
+                01 / 03
+              </div>
+
+            </div>
+
+
+            <div class="barber-details">
+
+              <div class="barber-detail-info">
+                <span class="barber-detail-eyebrow">NUESTRO EQUIPO</span>
+                <h4 id="barberMainName">Alexander</h4>
+                <p id="barberMainSpecialty">Especialista en fades</p>
+              </div>
+
+              <div class="barber-selector" id="barberSelector"></div>
+
+              <div class="barber-selection-status">
+                <span class="selection-indicator"></span>
+                <span id="barberSelectionText">Selecciona tu profesional</span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- STEP 2: SERVICES -->
+        <div class="booking-step hidden" id="step2">
+
+          <div class="step-heading">
+            <span>02 / SERVICIOS</span>
+            <h3>Elige tu servicio.</h3>
+            <p>Puedes seleccionar uno o varios servicios.</p>
+          </div>
+
+          <div class="service-list" id="serviceList"></div>
+
+          <div class="selection-total">
+            <span>Subtotal</span>
+            <strong id="serviceTotal">S/ 0.00</strong>
+          </div>
+
+        </div>
+
+
+        <!-- STEP 3: DATE AND TIME -->
+        <div class="booking-step hidden" id="step3">
+
+          <div class="step-heading">
+            <span>03 / FECHA Y HORA</span>
+            <h3>Reserva tu momento.</h3>
+            <p>Elige el día y horario que mejor se adapte a ti.</p>
+          </div>
+
+          <div class="calendar-card">
+
+            <div class="calendar-header">
+
+              <div>
+                <span class="calendar-label">SELECCIONA UNA FECHA</span>
+                <h4 id="calendarMonthTitle">Diciembre 2026</h4>
+              </div>
+
+              <div class="calendar-arrows">
+                <button type="button" id="prevMonth" aria-label="Mes anterior">‹</button>
+                <button type="button" id="nextMonth" aria-label="Mes siguiente">›</button>
+              </div>
+
+            </div>
+
+            <div class="calendar-weekdays">
+              <span>LU</span>
+              <span>MA</span>
+              <span>MI</span>
+              <span>JU</span>
+              <span>VI</span>
+              <span>SA</span>
+              <span>DO</span>
+            </div>
+
+            <div class="calendar-days" id="calendarDays"></div>
+
+            <div class="calendar-selected">
+              <span class="calendar-selected-icon">✓</span>
+              <div>
+                <small>FECHA SELECCIONADA</small>
+                <strong id="selectedDateText">Selecciona un día</strong>
+              </div>
+            </div>
+
+          </div>
+
+
+          <div class="time-section">
+
+            <div class="time-heading">
+              <div>
+                <span class="calendar-label">DISPONIBILIDAD</span>
+                <h4>Horarios disponibles</h4>
+              </div>
+
+              <span>Elige tu horario</span>
+            </div>
+
+            <div class="time-grid" id="timeGrid">
+              <p class="time-placeholder">
+                Primero selecciona una fecha en el calendario.
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- STEP 4: SUMMARY -->
+        <div class="booking-step hidden" id="step4">
+
+          <div class="step-heading">
+            <span>04 / ÚLTIMO PASO</span>
+            <h3>Tu cita está casi lista.</h3>
+            <p>Revisa los detalles antes de continuar.</p>
+          </div>
+
+          <div class="summary-card">
+
+            <div class="summary-brand">
+              <span>BLACK <em>&</em> GOLD</span>
+              <small>RESUMEN DE RESERVA</small>
+            </div>
+
+            <div class="summary-content">
+
+              <div class="summary-row">
+                <span>Profesional</span>
+                <strong id="summaryBarber">-</strong>
+              </div>
+
+              <div class="summary-row">
+                <span>Fecha</span>
+                <strong id="summaryDate">-</strong>
+              </div>
+
+              <div class="summary-row">
+                <span>Hora</span>
+                <strong id="summaryTime">-</strong>
+              </div>
+
+              <div class="summary-divider"></div>
+
+              <div class="summary-services" id="summaryServices"></div>
+
+              <div class="summary-divider"></div>
+
+              <div class="summary-total">
+                <span>TOTAL</span>
+                <strong id="summaryTotal">S/ 0.00</strong>
+              </div>
+
+            </div>
+
+          </div>
+
+
+         <div class="customer-form">
+
+  <h4>Tus datos de contacto</h4>
+
+  <label for="customerName">NOMBRE COMPLETO</label>
+  <input
+    type="text"
+    id="customerName"
+    placeholder="Ej. Juan Pérez"
+    autocomplete="name"
+    maxlength="100"
+  >
+
+  <label for="customerDNI">DNI</label>
+  <input
+    type="text"
+    id="customerDNI"
+    placeholder="Ingresa tus 8 dígitos"
+    inputmode="numeric"
+    autocomplete="off"
+    maxlength="8"
+  >
+
+  <label for="customerPhone">WHATSAPP</label>
+  <input
+    type="tel"
+    id="customerPhone"
+    placeholder="Ej. 987654321"
+    autocomplete="tel"
+  >
+
+</div>
+          <p class="confirmation-note">
+            Al continuar, guardaremos tu reserva y podrás
+            enviar los detalles mediante WhatsApp.
+          </p>
+
+        </div>
+
+
+        <!-- NAVIGATION -->
+        <div class="booking-navigation hidden" id="bookingNavigation">
+
+          <button class="back-button" id="backButton">
+            ← Volver
+          </button>
+
+          <button class="primary-button next-button" id="nextButton">
+            CONTINUAR
+            <span>→</span>
+          </button>
+
+        </div>
+
+      </section>
+
+
+      <!-- RESERVATION SUCCESS -->
+      <!-- Esta sección es independiente de bookingScreen -->
+      <section class="success-screen hidden" id="successScreen">
+
+        <div class="success-card">
+
+          <div class="success-icon">
+            <span>✓</span>
+          </div>
+
+          <span class="success-eyebrow">
+            BLACK & GOLD BARBER SHOP
+          </span>
+
+          <h2>¡Tu cita está <em>confirmada!</em></h2>
+
+          <p class="success-description">
+            Tu reserva ha sido registrada correctamente.
+            ¡Gracias por elegirnos!
+          </p>
+
+          <div class="success-code">
+            <small>CÓDIGO DE RESERVA</small>
+            <strong id="successBookingCode">-</strong>
+          </div>
+
+          <div class="success-details">
+
+            <div>
+              <span>Profesional</span>
+              <strong id="successBarber">-</strong>
+            </div>
+
+            <div>
+              <span>Fecha</span>
+              <strong id="successDate">-</strong>
+            </div>
+
+            <div>
+              <span>Hora</span>
+              <strong id="successTime">-</strong>
+            </div>
+
+            <div>
+              <span>Duración</span>
+              <strong id="successDuration">-</strong>
+            </div>
+
+            <div class="success-services">
+              <span>Servicios</span>
+              <div id="successServices"></div>
+            </div>
+
+            <div class="success-total">
+              <span>TOTAL</span>
+              <strong id="successTotal">-</strong>
+            </div>
+
+          </div>
+
+          <p class="success-whatsapp-note">
+            Puedes enviar los detalles de tu cita al negocio
+            mediante WhatsApp. ¡Te esperamos!
+          </p>
+
+          <button
+            type="button"
+            class="primary-button success-home-button"
+            id="successHomeButton"
+          >
+            VOLVER AL INICIO
+            <span>↗</span>
+          </button>
+
+        </div>
+
+      </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+      <a href="admin.html" class="admin-access">
+        Acceso administrador
+      </a>
+
+      <span>BLACK & GOLD BARBER SHOP</span>
+      <span>EL ESTILO ESTÁ EN LOS DETALLES.</span>
+
+    </footer>
+
+  </div>
+
+  <script type="module" src="app.js"></script>
+
+</body>
+</html>
